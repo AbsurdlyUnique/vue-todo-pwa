@@ -1,92 +1,70 @@
 <script setup lang="ts">
 import {ref} from "vue";
 
-defineProps<{
-  message: string
-}>()
+const emit = defineEmits<{
+  addTask: [newTask: string]
+}>();
 
 const newTask = ref("")
 
 function formSubmit() {
-  console.log(newTask.value)
+  emit("addTask", newTask.value)
 }
 </script>
 
 <template>
-  <div class="form-container">
-    <div class="form-header">
-      <h2 class="form-title">{{ message }}</h2>
-      <p class="form-description">Add a new task to your list</p>
-    </div>
-    
-    <form @submit.prevent="formSubmit" class="task-form">
-      <div class="form-group">
-        <label for="newTask" class="form-label">Task Description</label>
-        <div class="input-wrapper">
-          <input 
-            id="newTask"
-            v-model="newTask" 
-            name="newTask" 
-            type="text" 
-            class="form-input" 
-            placeholder="What needs to be done?"
-            required
-          >
-        </div>
-      </div>
-      
-      <div class="form-actions">
-        <button type="submit" class="submit-button" :disabled="!newTask.trim()">
+  <form @submit.prevent="formSubmit" class="task-form" role="form" aria-label="Add new task form">
+    <div class="form-group">
+      <label for="newTask" class="form-label">Add a new task</label>
+      <div class="input-row">
+        <input 
+          id="newTask"
+          v-model="newTask" 
+          name="newTask" 
+          type="text" 
+          class="form-input" 
+          placeholder="What needs to be done?"
+          aria-describedby="task-help"
+          aria-required="true"
+          autocomplete="off"
+          required
+        >
+        <button 
+          type="submit" 
+          class="submit-button" 
+          :disabled="!newTask.trim()"
+          :aria-label="newTask.trim() ? `Add task: ${newTask}` : 'Add task (enter task description first)'"
+        >
           <span class="button-text">Add Task</span>
         </button>
       </div>
-    </form>
-  </div>
+      <div id="task-help" class="sr-only">
+        Enter a description for your new task and press Add Task button or Enter key to add it to your list.
+      </div>
+    </div>
+  </form>
 </template>
 
 <style scoped>
-.form-container {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border: 1px solid #e2e8f0;
-  padding: 2.5rem;
-  border-radius: 1rem;
-  box-shadow: 
-    0 10px 25px -5px rgba(0, 0, 0, 0.1),
-    0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  width: 100%;
-  max-width: 32rem;
-  position: relative;
-}
-
-.form-header {
-  text-align: center;
-  margin-bottom: 2rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.form-title {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 0.5rem 0;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
-.form-description {
-  color: #64748b;
-  font-size: 1rem;
-  font-weight: 400;
-  margin: 0;
-  letter-spacing: -0.01em;
+/* ===================================
+   ACCESSIBILITY UTILITIES
+   =================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .task-form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .form-group {
@@ -102,12 +80,14 @@ function formSubmit() {
   letter-spacing: -0.01em;
 }
 
-.input-wrapper {
-  position: relative;
+.input-row {
+  display: flex;
+  gap: 1rem;
+  align-items: stretch;
 }
 
 .form-input {
-  width: 100%;
+  flex: 1;
   padding: 1rem 1.25rem;
   background-color: #ffffff;
   border: 2px solid #e2e8f0;
@@ -121,12 +101,13 @@ function formSubmit() {
 }
 
 .form-input::placeholder {
-  color: #94a3b8;
+  color: #6b7280;
   font-weight: 400;
 }
 
 .form-input:focus {
-  outline: none;
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
   border-color: #3b82f6;
   box-shadow: 
     0 0 0 3px rgba(59, 130, 246, 0.1),
@@ -134,22 +115,21 @@ function formSubmit() {
   transform: translateY(-1px);
 }
 
-.form-input:valid {
-  border-color: #10b981;
+.form-input:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
 }
 
-.form-actions {
-  display: flex;
-  justify-content: center;
-  margin-top: 1rem;
+.form-input:valid {
+  border-color: #10b981;
 }
 
 .submit-button {
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   color: #ffffff;
-  padding: 1rem 2rem;
-  border-radius: 0.75rem;
+  padding: 1rem 1.5rem;
   border: none;
+  border-radius: 0.75rem;
   cursor: pointer;
   font-weight: 600;
   font-size: 1rem;
@@ -160,6 +140,7 @@ function formSubmit() {
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
   position: relative;
   overflow: hidden;
+  white-space: nowrap;
 }
 
 .submit-button:hover:not(:disabled) {
@@ -177,6 +158,24 @@ function formSubmit() {
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
+.submit-button:focus {
+  outline: 3px solid #3b82f6;
+  outline-offset: 2px;
+  box-shadow: 
+    0 0 0 1px #ffffff,
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.submit-button:focus-visible {
+  outline: 3px solid #3b82f6;
+  outline-offset: 2px;
+  box-shadow: 
+    0 0 0 1px #ffffff,
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
 .submit-button:disabled {
   background: #e2e8f0;
   color: #94a3b8;
@@ -185,19 +184,20 @@ function formSubmit() {
   box-shadow: none;
 }
 
+.submit-button:disabled:focus {
+  outline: 2px solid #94a3b8;
+  outline-offset: 2px;
+}
+
 .button-text {
   position: relative;
   z-index: 1;
 }
 
 @media (max-width: 640px) {
-  .form-container {
-    padding: 2rem 1.5rem;
-    margin: 1rem;
-  }
-  
-  .form-title {
-    font-size: 1.75rem;
+  .input-row {
+    flex-direction: column;
+    gap: 0.75rem;
   }
   
   .form-input {
